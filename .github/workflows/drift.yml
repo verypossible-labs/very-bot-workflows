@@ -176,7 +176,7 @@ jobs:
             exit 1
           fi
           # very-bot checks this token belongs to very-bot-workflows' drift.yml on main.
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$VERY_BOT_URL/drift" \

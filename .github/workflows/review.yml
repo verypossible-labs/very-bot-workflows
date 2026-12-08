@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           # very-bot checks this token belongs to very-bot-workflows in an active client org,
           # and that the client's monthly review budget isn't used up.
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           skill_file="$RUNNER_TEMP/very-code-review/SKILL.md"
@@ -201,7 +201,7 @@ jobs:
           chmod 755 "$jwt_dir"
           jwt="$jwt_dir/gha-jwt"
           fetch_jwt() {
-            curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
               "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
               | jq -r .value > "$jwt.tmp"
             chmod 644 "$jwt.tmp"
@@ -265,7 +265,7 @@ jobs:
         run: |
           set -uo pipefail
           # Posts appear as very-bot; github.token posts as github-actions.
-          id_token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          id_token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$id_token"
           if bot_token=$(curl -sS --fail -X POST -H "Authorization: Bearer $id_token" \
@@ -393,7 +393,7 @@ jobs:
           set -uo pipefail
           # Numbers only, no code. Who ran it and where comes from the signed token.
           [ -s "$RUNNER_TEMP/result.json" ] || exit 0
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           jq -n --slurpfile r "$RUNNER_TEMP/result.json" \
