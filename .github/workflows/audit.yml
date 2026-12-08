@@ -74,7 +74,7 @@ jobs:
           fi
           echo "skill=$skill" >> "$GITHUB_OUTPUT"
           # very-bot checks this token belongs to very-bot-workflows in an active client org.
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           fetch() {
@@ -153,7 +153,7 @@ jobs:
           chmod 755 "$jwt_dir"
           jwt="$jwt_dir/gha-jwt"
           fetch_jwt() {
-            curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
               "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
               | jq -r .value > "$jwt.tmp"
             chmod 644 "$jwt.tmp"
@@ -234,7 +234,7 @@ jobs:
         run: |
           set -uo pipefail
           # Comments post as very-bot; github.token posts as github-actions.
-          id_token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          id_token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$id_token"
           if bot_token=$(curl -sS --fail -X POST -H "Authorization: Bearer $id_token" \
@@ -252,7 +252,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -uo pipefail
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           # Argus applies accepted drift and answers with the final statuses.
@@ -319,7 +319,7 @@ jobs:
           set -uo pipefail
           # Numbers only, no code. Who ran it and where comes from the signed token.
           [ -s "$RUNNER_TEMP/result.json" ] || exit 0
-          token=$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+          token=$(curl -sS --fail --retry 4 --retry-all-errors -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=very-bot" | jq -r .value)
           echo "::add-mask::$token"
           jq -n --slurpfile r "$RUNNER_TEMP/result.json" \
