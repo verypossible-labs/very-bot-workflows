@@ -93,6 +93,11 @@ jobs:
       - id: name
         run: echo "report=$(basename "${CONFIG%.*}").json" >> "$GITHUB_OUTPUT"
 
+      # The driver shells out to the pulumi CLI, which ubuntu-26.04 runners don't ship.
+      # Installed before the AWS credentials, so the action never sees them.
+      - name: Install Pulumi CLI
+        uses: pulumi/actions@v6 # no command: install the CLI only
+
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ secrets.AWS_OIDC_ROLE }}
